@@ -1,0 +1,51 @@
+.canvasContainer {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-dark);
+}
+
+/* React Flow Style Overrides */
+.canvasContainer :global(.react-flow__pane) {
+  cursor: grab;
+}
+
+.canvasContainer :global(.react-flow__pane:active) {
+  cursor: grabbing;
+}
+
+.canvasContainer :global(.react-flow__controls-button) {
+  background-color: var(--panel-bg);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.canvasContainer :global(.react-flow__controls-button:hover) {
+  background-color: var(--border-color);
+}
+
+.canvasContainer :global(.react-flow__controls-button svg) {
+  fill: var(--text-primary);
+}
+
+.canvasContainer :global(.react-flow__minimap) {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.canvasContainer :global(.react-flow__edge-path) {
+  stroke-width: 2;
+}
+
+.canvasContainer :global(.react-flow__edge.animated path) {
+  stroke-dasharray: 5;
+  animation: flow 1s linear infinite;
+}
+
+@keyframes flow {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

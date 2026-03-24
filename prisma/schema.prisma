@@ -1,0 +1,42 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workflow {
+  id        String        @id @default(cuid())
+  userId    String
+  name      String
+  nodes     Json
+  edges     Json
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  runs      WorkflowRun[]
+}
+
+model WorkflowRun {
+  id         String         @id @default(cuid())
+  workflowId String
+  workflow   Workflow       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  status     String         // e.g. "success", "failed", "partial", "running"
+  duration   Int?           // in milliseconds
+  scope      String         // e.g. "full", "partial", "single"
+  createdAt  DateTime       @default(now())
+  nodeRuns   NodeExecution[]
+}
+
+model NodeExecution {
+  id            String      @id @default(cuid())
+  workflowRunId String
+  workflowRun   WorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  nodeId        String
+  status        String      // "success", "failed", "running"
+  outputs       Json?
+  error         String?
+  createdAt     DateTime    @default(now())
+}

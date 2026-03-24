@@ -1,0 +1,41 @@
+.container {
+  position: relative;
+  width: 100%;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 80px;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+/* Custom React Flow Handle Style overrides for nodes */
+.handle {
+  width: 12px;
+  height: 12px;
+  background-color: var(--accent-color) !important;
+  border: 2px solid var(--bg-dark) !important;
+  right: -22px !important;
+  transition: transform 0.2s;
+}
+
+.handle:hover {
+  transform: scale(1.2);
+}

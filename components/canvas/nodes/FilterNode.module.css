@@ -1,0 +1,73 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  position: relative;
+}
+
+.handleRow {
+  position: relative;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.handleLabel {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-left: 12px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background-color: var(--bg-dark);
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inputGroup label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.inputGroup input {
+  background-color: var(--panel-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+  outline: none;
+}
+
+.inputGroup input:focus {
+  border-color: var(--accent-color);
+}
+
+.handleTarget {
+  width: 10px;
+  height: 10px;
+  background-color: var(--text-secondary) !important;
+  border: 2px solid var(--bg-dark) !important;
+  left: -22px !important;
+  top: 12px !important;
+}
+
+.handleSource {
+  width: 12px;
+  height: 12px;
+  background-color: var(--accent-color) !important;
+  border: 2px solid var(--bg-dark) !important;
+  right: -22px !important;
+}

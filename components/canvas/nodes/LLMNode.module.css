@@ -1,0 +1,83 @@
+.container {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.handleRow {
+  position: relative;
+  min-height: 24px;
+}
+
+.handleLabel {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-left: 12px;
+}
+
+.selectWrapper {
+  margin-top: 4px;
+}
+
+.select {
+  width: 100%;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+
+.outputBox {
+  margin-top: 8px;
+  padding: 10px;
+  background-color: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.loadingBox {
+  margin-top: 8px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--bg-dark);
+  border: 1px dashed var(--border-color);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.handleTarget {
+  width: 10px;
+  height: 10px;
+  background-color: var(--text-secondary) !important;
+  border: 2px solid var(--bg-dark) !important;
+  left: -22px !important;
+}
+
+.handleSource {
+  width: 12px;
+  height: 12px;
+  background-color: var(--accent-color) !important;
+  border: 2px solid var(--bg-dark) !important;
+  right: -22px !important;
+}
