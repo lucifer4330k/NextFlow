@@ -42,10 +42,70 @@
 }
 
 @keyframes flow {
-  from {
-    stroke-dashoffset: 20;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+
+.toolbarPanel {
+  display: flex;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  padding: 6px;
+  border-radius: 12px;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  margin-top: 16px;
+  z-index: 10;
+}
+
+.toolbarGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolbarGroup button {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.toolbarGroup button:hover:not(:disabled) {
+  background: #2a2a2a;
+  color: var(--text-primary);
+}
+
+.toolbarGroup button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-color);
+  margin: 0 4px;
+}
+
+.primaryBtn {
+  color: var(--accent-light) !important;
+}
+.primaryBtn:hover {
+  background: rgba(139, 92, 246, 0.1) !important;
+}
+
+.dangerBtn {
+  color: #ef4444 !important;
+}
+.dangerBtn:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
 }

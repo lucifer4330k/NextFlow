@@ -56,11 +56,55 @@ const initialEdges: Edge[] = [
   { id: "e9", source: "ext1", sourceHandle: "output", target: "llm2", targetHandle: "images", animated: true, style: { stroke: '#8b5cf6', strokeWidth: 2 } },
 ];
 
+import { Panel } from "reactflow";
+import { Save, Download, Upload, Play, Trash2, Copy } from "lucide-react";
+
 function Flow() {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
+  const [workflowId, setWorkflowId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Top Toolbar Handlers
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const res = await fetch("/api/workflow", {
+        method: "POST",
+        body: JSON.stringify({ name: "Untitled Workflow", nodes, edges }),
+      });
+      const data = await res.json();
+      if (data.id) setWorkflowId(data.id);
+    } catch (e) {
+      console.error(e);
+    }
+    setIsSaving(false);
+  };
+
+  const handleExport = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ nodes, edges }));
+    const a = document.createElement('a');
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", "canvas-backup.json");
+    a.click();
+  };
+
+  const handleClear = () => {
+    if (confirm("Are you sure you want to clear the canvas?")) {
+      setNodes([]);
+      setEdges([]);
+      setWorkflowId(null);
+    }
+  };
+
+  const handleCopyResults = () => {
+    // Collect all LLM Node outputs
+    const outputs = nodes.filter(n => n.type === "llmNode" && n.data.output).map(n => n.data.output).join("\n\n");
+    if (outputs) navigator.clipboard.writeText(outputs);
+    else alert("No LLM outputs to copy yet!");
+  };
 
   const nodeTypes = React.useMemo(() => ({
     textNode: TextNode,
@@ -109,10 +153,15 @@ function Flow() {
 
   useEffect(() => {
     const handleRunWorkflow = () => {
+      if (!workflowId) {
+        alert("Please explicitly click 'Save' on the toolbar before running (required for logging execution history).");
+        return;
+      }
+
       import("./ExecutionEngine").then(({ WorkflowEngine }) => {
         const engine = new WorkflowEngine(nodes, edges);
         
-        engine.runWorkflow((id, status, output) => {
+        engine.runWorkflow(workflowId, (id, status, output) => {
           setNodes((nds) =>
             nds.map((n) => {
               if (n.id === id) {
@@ -136,7 +185,7 @@ function Flow() {
 
     window.addEventListener("run-workflow", handleRunWorkflow);
     return () => window.removeEventListener("run-workflow", handleRunWorkflow);
-  }, [nodes, edges, setNodes]);
+  }, [nodes, edges, setNodes, workflowId]);
 
   return (
     <div className={styles.canvasContainer} ref={reactFlowWrapper}>
@@ -158,6 +207,48 @@ function Flow() {
           size={2}
           color="var(--border-color)"
         />
+        
+        <Panel position="top-center" className={styles.toolbarPanel}>
+          <div className={styles.toolbarGroup}>
+            <button onClick={handleSave} disabled={isSaving} title="Save to DB">
+              <Save size={16} /> {isSaving ? "Saving..." : "Save"}
+            </button>
+            <button onClick={handleExport} title="Export JSON">
+              <Download size={16} /> Export
+            </button>
+            <button title="Import JSON" onClick={() => document.getElementById("importFile")?.click()}>
+              <Upload size={16} /> Import
+              <input 
+                id="importFile" type="file" style={{ display: 'none' }} accept=".json" 
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = (ev) => {
+                     try {
+                       const { nodes: parsedNodes, edges: parsedEdges } = JSON.parse(ev.target?.result as string);
+                       setNodes(parsedNodes || []);
+                       setEdges(parsedEdges || []);
+                     } catch(e) { alert("Invalid JSON file"); }
+                  };
+                  reader.readAsText(file);
+                }} 
+              />
+            </button>
+            <div className={styles.divider} />
+            <button onClick={() => window.dispatchEvent(new Event("run-workflow"))} className={styles.primaryBtn} title="Execute Workflow">
+              <Play size={16} /> Run All
+            </button>
+            <button onClick={handleClear} className={styles.dangerBtn} title="Clear Canvas">
+              <Trash2 size={16} /> Clear
+            </button>
+            <div className={styles.divider} />
+            <button onClick={handleCopyResults} title="Copy LLM Outputs">
+              <Copy size={16} /> Copy Run Results
+            </button>
+          </div>
+        </Panel>
+
         <Controls
           style={{
             backgroundColor: "var(--panel-bg)",

@@ -1,16 +1,7 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { Pool, neonConfig } from "@neondatabase/serverless";
-import { PrismaNeon } from "@prisma/adapter-neon";
-import ws from "ws";
+import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { auth } from "@clerk/nextjs/server";
-
-neonConfig.webSocketConstructor = ws;
-const connectionString = `${process.env.DATABASE_URL}`;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaNeon(pool);
-const prisma = new PrismaClient({ adapter });
 
 const workflowSchema = z.object({
   name: z.string().min(1, "Name is required"),

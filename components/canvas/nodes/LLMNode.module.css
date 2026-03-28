@@ -57,6 +57,49 @@
   font-size: 13px;
 }
 
+.outputContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mediaFrame {
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: black;
+  border: 1px solid var(--border-color);
+}
+
+.mediaElement {
+  width: 100%;
+  display: block;
+}
+
+.downloadBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent-light);
+  color: white;
+  text-decoration: none;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+}
+
+.downloadBtn:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.8);
+}
+
 .spin {
   animation: spin 1s linear infinite;
 }

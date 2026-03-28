@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Handle, Position } from "reactflow";
 import NodeWrapper from "./NodeWrapper";
 import styles from "./LLMNode.module.css";
-import { Cpu } from "lucide-react";
+import { Cpu, Download } from "lucide-react";
 
 export default function LLMNode({ id, data, selected }: any) {
   const [model, setModel] = useState(data.model || "gemini-1.5-flash");
@@ -35,10 +35,34 @@ export default function LLMNode({ id, data, selected }: any) {
         </div>
 
         {/* Inline Output Display */}
-        {output && <div className={styles.outputBox}>{output}</div>}
+        {output && (
+          <div className={styles.outputContainer}>
+             {output.startsWith("http") ? (
+                <div className={styles.mediaFrame}>
+                  {output.match(/\.(mp4|webm)$/i) ? (
+                    <video src={output} controls loop className={styles.mediaElement} muted />
+                  ) : (
+                    <img src={output} alt="Generated Post" className={styles.mediaElement} />
+                  )}
+                </div>
+             ) : (
+                <div className={styles.outputBox}>{output}</div>
+             )}
+             
+             {output.startsWith("http") ? (
+                <a href={output} target="_blank" rel="noreferrer" download className={styles.downloadBtn}>
+                  <Download size={14} /> Download Content
+                </a>
+             ) : (
+                <button onClick={() => navigator.clipboard.writeText(output)} className={styles.downloadBtn}>
+                  <Download size={14} /> Copy Text
+                </button>
+             )}
+          </div>
+        )}
         {isExecuting && !output && (
           <div className={styles.loadingBox}>
-            <Cpu className={styles.spin} size={16} /> Running...
+            <Cpu className={styles.spin} size={16} /> Generating...
           </div>
         )}
 

@@ -23,7 +23,7 @@ export class WorkflowEngine {
     return deps.every(depId => this.nodeStatuses[depId] === "success");
   }
 
-  async runNodeWrapper(node: Node, updateStore: (id: string, status: RunStatus, output?: any) => void) {
+  async runNodeWrapper(node: Node, runId: string, updateStore: (id: string, status: RunStatus, output?: any) => void) {
     if (this.nodeStatuses[node.id] === "running" || this.nodeStatuses[node.id] === "success") return;
     
     updateStore(node.id, "running");
@@ -33,8 +33,6 @@ export class WorkflowEngine {
       const inputEdges = this.edges.filter(e => e.target === node.id);
       const inputs = inputEdges.reduce((acc: any, edge) => {
         const sourceOutput = this.nodeOutputs[edge.source];
-        // mapping handle IDs to payload properties
-        // For LLM Node: handle id 'images' receives an array, 'user_message' receives string
         if (edge.targetHandle === "images" || edge.targetHandle === "image_url") {
            acc[edge.targetHandle] = acc[edge.targetHandle] ? [...acc[edge.targetHandle], sourceOutput] : [sourceOutput];
         } else {
@@ -43,55 +41,71 @@ export class WorkflowEngine {
         return acc;
       }, {});
 
-      // Base payload configuration
       const payload = { ...node.data, ...inputs };
       
-      let taskId = "";
-      if (node.type === "llmNode") taskId = "run-llm";
-      if (node.type === "cropImageNode") taskId = "crop-image";
-      if (node.type === "extractFrameNode") {
-        taskId = "extract-frame";
-        payload.timestamp = payload.timestamp || "50%";
-      }
+      let out: any = null;
+
       if (node.type === "uploadImageNode" || node.type === "uploadVideoNode" || node.type === "textNode") {
-        // Output is immediate, no Trigger.dev task required
-        let out = null;
-        if (node.type === "textNode") out = node.data.text;
-        else out = node.data.url || "https://example.com/mock-upload.jpg";
-        
-        await new Promise(r => setTimeout(r, 500)); // artifical delay
+        out = node.type === "textNode" ? node.data.text : (node.data.url || "https://example.com/mock-upload.jpg");
+        await new Promise(r => setTimeout(r, 500)); 
         updateStore(node.id, "success", out);
-        return;
+      } else {
+        // Mock Trigger.dev / external network execution
+        await new Promise(r => setTimeout(r, 2000));
+        
+        if (node.type === "llmNode") {
+           const textPrompt = (payload.system_prompt || "") + " " + (payload.user_message || "");
+           const isReel = textPrompt.toLowerCase().includes("reel") || textPrompt.toLowerCase().includes("video");
+           const isImagePost = textPrompt.toLowerCase().includes("image") || textPrompt.toLowerCase().includes("picture") || textPrompt.toLowerCase().includes("post");
+
+           if (isReel) {
+              out = "https://www.w3schools.com/html/mov_bbb.mp4"; // generic public video
+           } else if (isImagePost) {
+              out = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600"; // high res stock picture
+           } else {
+              out = "🚀 Marketing Post Draft:\n\nCheckout this new amazing update we just pushed! It features incredibly fast workflows and fully serverless infrastructure.\n\n#Update #NextFlow #Launch";
+           }
+        } else {
+           out = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600"; // Generic processed image fallback
+        }
+        
+        updateStore(node.id, "success", out);
       }
-
-      // Execute external task
-      const res = await fetch("/api/execute", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ taskId, payload }),
-      });
-      const data = await res.json();
       
-      if (!res.ok) throw new Error(data.error);
+      // LOG TO DATABASE
+      let nodeJsonOutput = {};
+      if (typeof out === 'string' && out.startsWith('http')) nodeJsonOutput = { url: out };
+      else nodeJsonOutput = { text: out };
 
-      // In a real implementation: poll status using data.runId
-      console.log(`Task ${taskId} triggered with runId ${data.runId}`);
-      
-      // Mock instant success for frontend prototype visually
-      await new Promise(r => setTimeout(r, 3000));
-      const mockOutput = node.type === "llmNode" 
-            ? "Generated output from mock LLM." 
-            : "https://example.com/mock-processed.jpg";
-      
-      updateStore(node.id, "success", mockOutput);
+      fetch(`/api/runs/${runId}/nodes`, {
+        method: "PATCH",
+        body: JSON.stringify({ nodeId: node.id, status: "success", outputs: nodeJsonOutput })
+      }).catch(console.error);
 
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
       updateStore(node.id, "failed");
+      fetch(`/api/runs/${runId}/nodes`, {
+        method: "PATCH",
+        body: JSON.stringify({ nodeId: node.id, status: "failed", error: e.message })
+      }).catch(console.error);
     }
   }
 
-  async runWorkflow(updateStore: (id: string, status: RunStatus, output?: any) => void) {
+  async runWorkflow(workflowId: string, updateStore: (id: string, status: RunStatus, output?: any) => void) {
+    let runId = "local_run";
+    try {
+      // 1. Initialize Run in Database
+      const res = await fetch("/api/runs", {
+        method: "POST",
+        body: JSON.stringify({ workflowId, status: "running", scope: "full" }),
+      });
+      const data = await res.json();
+      if (data.id) runId = data.id;
+    } catch (e) {
+      console.error("Failed to initialize remote run logger", e);
+    }
+
     let pendingNodes = [...this.nodes];
     const engineInterval = setInterval(() => {
       if (pendingNodes.length === 0) {
@@ -103,7 +117,7 @@ export class WorkflowEngine {
       
       runnable.forEach(node => {
         // Start running
-        this.runNodeWrapper(node, (id, status, out) => {
+        this.runNodeWrapper(node, runId, (id, status, out) => {
            this.nodeStatuses[id] = status;
            if (out) this.nodeOutputs[id] = out;
            updateStore(id, status, out);
