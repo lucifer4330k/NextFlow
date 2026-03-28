@@ -85,6 +85,7 @@ export default function LandingPage() {
       <footer className={styles.footer}>
         <div className={styles.footerContent}>
           <p>© 2026 NextFlow Engine. All rights reserved.</p>
+          <p style={{ marginTop: "12px", color: "#a855f7" }}>Made with love by devil ❤️</p>
         </div>
       </footer>
     </div>
