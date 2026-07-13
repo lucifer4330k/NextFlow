@@ -13,6 +13,7 @@ import ReactFlow, {
   Node,
   BackgroundVariant,
   ReactFlowProvider,
+  ReactFlowInstance,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import styles from "./Canvas.module.css";
@@ -63,7 +64,7 @@ function Flow() {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
+  const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
   const [workflowId, setWorkflowId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
