@@ -28,7 +28,6 @@ export default function NodeWrapper({
   };
 
   const onRunNode = () => {
-    console.log(`Running node ${id}`);
     // Will be integrated with Trigger.dev task execution
   };
 
