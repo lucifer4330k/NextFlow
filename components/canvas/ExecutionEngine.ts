@@ -47,12 +47,7 @@ export class WorkflowEngine {
 
       if (node.type === "uploadImageNode" || node.type === "uploadVideoNode" || node.type === "textNode") {
         out = node.type === "textNode" ? node.data.text : (node.data.url || "https://example.com/mock-upload.jpg");
-        await new Promise(r => setTimeout(r, 500)); 
-        updateStore(node.id, "success", out);
       } else {
-        // Mock Trigger.dev / external network execution
-        await new Promise(r => setTimeout(r, 2000));
-        
         if (node.type === "llmNode") {
            const textPrompt = (payload.system_prompt || "") + " " + (payload.user_message || "");
            const isReel = textPrompt.toLowerCase().includes("reel") || textPrompt.toLowerCase().includes("video");
@@ -69,7 +64,6 @@ export class WorkflowEngine {
            out = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600"; // Generic processed image fallback
         }
         
-        updateStore(node.id, "success", out);
       }
       
       // LOG TO DATABASE
@@ -77,10 +71,16 @@ export class WorkflowEngine {
       if (typeof out === 'string' && out.startsWith('http')) nodeJsonOutput = { url: out };
       else nodeJsonOutput = { text: out };
 
-      fetch(`/api/runs/${runId}/nodes`, {
-        method: "PATCH",
-        body: JSON.stringify({ nodeId: node.id, status: "success", outputs: nodeJsonOutput })
-      }).catch(console.error);
+      try {
+        await fetch(`/api/runs/${runId}/nodes`, {
+          method: "PATCH",
+          body: JSON.stringify({ nodeId: node.id, status: "success", outputs: nodeJsonOutput })
+        });
+      } catch (e) {
+        console.error("Failed to log node execution", e);
+      }
+
+      updateStore(node.id, "success", out);
 
     } catch (e: any) {
       console.error(e);
