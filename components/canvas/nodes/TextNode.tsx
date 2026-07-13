@@ -1,14 +1,22 @@
 import React, { useState } from "react";
-import { Handle, Position } from "reactflow";
+import { Handle, Position, useReactFlow } from "reactflow";
 import NodeWrapper from "./NodeWrapper";
 import styles from "./TextNode.module.css";
 
 export default function TextNode({ id, data, selected }: any) {
   const [text, setText] = useState(data.text || "");
+  const { setNodes } = useReactFlow();
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
-    // TODO: Update node data in React Flow state
+    setNodes((nodes) =>
+      nodes.map((node) => {
+        if (node.id === id) {
+          return { ...node, data: { ...node.data, text: e.target.value } };
+        }
+        return node;
+      })
+    );
   };
 
   return (
