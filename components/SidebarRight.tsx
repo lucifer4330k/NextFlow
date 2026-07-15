@@ -4,10 +4,30 @@ import React, { useState, useEffect } from "react";
 import styles from "./SidebarRight.module.css";
 import { History, Play, CheckCircle2, XCircle, Clock, ChevronLeft, Download, Copy, Loader2 } from "lucide-react";
 
+export interface NodeRun {
+  id: string;
+  nodeId: string;
+  status: string;
+  outputs?: {
+    url?: string;
+    text?: string;
+  };
+}
+
+export interface WorkflowRun {
+  id: string;
+  status: string;
+  createdAt: string | Date;
+  nodeRuns?: NodeRun[];
+  workflow?: {
+    name?: string;
+  };
+}
+
 export default function SidebarRight() {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [runs, setRuns] = useState<any[]>([]);
-  const [selectedRun, setSelectedRun] = useState<any>(null);
+  const [runs, setRuns] = useState<WorkflowRun[]>([]);
+  const [selectedRun, setSelectedRun] = useState<WorkflowRun | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -36,7 +56,7 @@ export default function SidebarRight() {
     return () => clearInterval(interval);
   }, [isExpanded]);
 
-  const handleExportRun = (run: any) => {
+  const handleExportRun = (run: WorkflowRun) => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(run, null, 2));
     const a = document.createElement('a');
     a.setAttribute("href", dataStr);
@@ -85,7 +105,7 @@ export default function SidebarRight() {
                </div>
 
                <div className={styles.nodeList}>
-                 {selectedRun.nodeRuns?.map((node: any) => (
+                 {selectedRun.nodeRuns?.map((node: NodeRun) => (
                    <div key={node.id} className={styles.nodeCard}>
                      <div className={styles.nodeHeader}>
                        <span>Node: {node.nodeId}</span>
@@ -112,7 +132,7 @@ export default function SidebarRight() {
                          <a href={node.outputs.url} target="_blank" rel="noreferrer" className={styles.actionBtn} style={{ textDecoration: 'none' }}>Open File</a>
                        )}
                        {(node.outputs?.text || node.outputs?.url) && (
-                         <button className={styles.actionBtn} onClick={() => handleCopy(node.outputs?.text || node.outputs?.url)}>
+                         <button className={styles.actionBtn} onClick={() => handleCopy(node.outputs?.text || node.outputs?.url || "")}>
                            <Copy size={12} /> Copy
                          </button>
                        )}
